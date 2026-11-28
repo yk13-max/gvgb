@@ -11,16 +11,14 @@ import { STATS } from './stats.js';
 
 export const DEFAULT_FORMULA = {
   // Percent of each stat in a player's OVR, by main position. Each row adds up to 100.
-  // Mentality starts at 0%: everyone begins on 60 for it, and giving it a share before the
-  // squad has been rated would only pull every OVR towards 60. It still counts in the stat
-  // mix from the start, so a side stacked with cool heads is spotted once they are rated.
-  // A saved formula from before it existed reads it as 0% too, so nobody's OVR moves.
+  // Mentality is 10% everywhere, made room for by trimming the other stats in proportion
+  // (see MENTALITY below), so these rows are written before it and it is added on load.
   weights: {
-    Goalkeeper: { Pace: 5, Shooting: 2, Passing: 8, Defending: 12, Physical: 10, Dribbling: 2, Stamina: 6, Goalkeeping: 38, Vision: 5, Positioning: 12, Mentality: 0 },
-    Defender: { Pace: 14, Shooting: 2, Passing: 10, Defending: 24, Physical: 18, Dribbling: 3, Stamina: 8, Goalkeeping: 1, Vision: 5, Positioning: 15, Mentality: 0 },
-    Midfielder: { Pace: 9, Shooting: 8, Passing: 22, Defending: 6, Physical: 7, Dribbling: 13, Stamina: 9, Goalkeeping: 1, Vision: 15, Positioning: 10, Mentality: 0 },
-    Striker: { Pace: 17, Shooting: 24, Passing: 2, Defending: 1, Physical: 9, Dribbling: 14, Stamina: 7, Goalkeeping: 1, Vision: 8, Positioning: 17, Mentality: 0 },
-    Any: { Pace: 11, Shooting: 11, Passing: 11, Defending: 11, Physical: 11, Dribbling: 11, Stamina: 11, Goalkeeping: 1, Vision: 11, Positioning: 11, Mentality: 0 },
+    Goalkeeper: { Pace: 5, Shooting: 2, Passing: 8, Defending: 12, Physical: 10, Dribbling: 2, Stamina: 6, Goalkeeping: 38, Vision: 5, Positioning: 12 },
+    Defender: { Pace: 14, Shooting: 2, Passing: 10, Defending: 24, Physical: 18, Dribbling: 3, Stamina: 8, Goalkeeping: 1, Vision: 5, Positioning: 15 },
+    Midfielder: { Pace: 9, Shooting: 8, Passing: 22, Defending: 6, Physical: 7, Dribbling: 13, Stamina: 9, Goalkeeping: 1, Vision: 15, Positioning: 10 },
+    Striker: { Pace: 17, Shooting: 24, Passing: 2, Defending: 1, Physical: 9, Dribbling: 14, Stamina: 7, Goalkeeping: 1, Vision: 8, Positioning: 17 },
+    Any: { Pace: 11, Shooting: 11, Passing: 11, Defending: 11, Physical: 11, Dribbling: 11, Stamina: 11, Goalkeeping: 1, Vision: 11, Positioning: 11 },
   },
   // What a split costs: per point of average-strength gap, per point of gap on each stat,
   // per extra DEF/MID/ST on one side. `scale` turns cost into the 0–100 balance score.
@@ -83,11 +81,32 @@ function cleanGroup(raw, key) {
   return out;
 }
 
+// Mentality's share of OVR in a position row written before Mentality existed. Such a
+// row — the defaults above, or any formula saved before the stat was added — gets it
+// with the other stats trimmed in proportion, exactly as dragging its slider to 10 on
+// the formula page would. A row that names Mentality, even at 0, is left as saved.
+const MENTALITY = 10;
+function withMentality(row) {
+  if (!row || row.Mentality != null) return toHundred(row);
+  const was = toHundred(row);
+  const out = setWeight(was, 'Mentality', MENTALITY);
+  // Trimming in proportion can round a token 1% to nothing; keep any stat that had a
+  // share on at least 1, taken from the biggest.
+  STATS.forEach((k) => {
+    if (was[k] > 0 && out[k] === 0) {
+      const top = STATS.filter((x) => x !== 'Mentality').reduce((m, x) => (out[x] > out[m] ? x : m), 'Pace');
+      out[top] -= 1;
+      out[k] = 1;
+    }
+  });
+  return out;
+}
+
 export function cleanFormula(raw) {
   const f = raw && typeof raw === 'object' ? raw : {};
   const weights = {};
   POSITION_KEYS.forEach((pos) => {
-    weights[pos] = toHundred((f.weights && f.weights[pos]) || DEFAULT_FORMULA.weights[pos]);
+    weights[pos] = withMentality((f.weights && f.weights[pos]) || DEFAULT_FORMULA.weights[pos]);
   });
   const sw = f.switches || {};
   const out = {
@@ -133,10 +152,11 @@ const OUTFIELD = ['Defender', 'Midfielder', 'Striker', 'Any'];
 
 function lift(row) {
   const up = ['Pace', 'Stamina'];
-  const want = Object.fromEntries(up.map((k) => [k, Math.min(100, row[k] + BOOST)]));
-  const others = STATS.filter((k) => !up.includes(k));
+  // Mentality keeps its share: the lean comes out of the playing stats.
+  const want = { ...Object.fromEntries(up.map((k) => [k, Math.min(100, row[k] + BOOST)])), Mentality: row.Mentality };
+  const others = STATS.filter((k) => !(k in want));
   const rest = others.reduce((sum, k) => sum + row[k], 0);
-  const left = 100 - want.Pace - want.Stamina;
+  const left = 100 - want.Pace - want.Stamina - want.Mentality;
   const scaled = Object.fromEntries(others.map((k) => [k, rest ? (row[k] * left) / rest : left / others.length]));
   return toHundred({ ...scaled, ...want });
 }

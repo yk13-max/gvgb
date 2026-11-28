@@ -36,10 +36,12 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
   anyone; **Deselect all** benches everyone at once for a clean start to a night's pick. Overall (OVR) is weighted by primary position: a striker's shooting, pace and
   positioning count for more than their defending, vision is weighted towards the players who
   create, and goalkeeping carries a keeper's rating while staying a token weight outfield.
-  **Mentality** starts at 60 for everyone and at 0% of OVR in every position, so adding it moved
-  nobody's rating: rate the squad on it first (the Stat ladder is quickest), then give it a share
-  on the Team formula page. It counts in the stat mix from the start, so once players are rated,
-  a split that stacks the cool heads on one side costs more. Old weekly snapshots have no
+  **Mentality** is 10% of OVR in every position and format, with the other stats trimmed in
+  proportion to make room (as dragging its slider would). A formula saved before Mentality
+  existed picks that up when it is read, on every device, without being saved again; a position
+  that names its own Mentality share keeps it. Players start at 60 for it, so until they are
+  rated (the Stat ladder is quickest) it pulls every OVR a little towards 60. It also counts in
+  the stat mix, so a split that stacks the cool heads on one side costs more. Old weekly snapshots have no
   mentality, so they aren't shown as a change, and a match's rating uses the player's current
   mentality for it.
 
