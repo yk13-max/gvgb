@@ -22,8 +22,9 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
 
 ### Balancer
 
-- **Squad** — a card grid of players with ten 0–100 stats each (PAC, SHO, PAS, DEF, PHY, DRI,
-  STA for stamina, GKP for goalkeeping, VIS for vision, POS for positioning), a primary position
+- **Squad** — a card grid of players with eleven 0–100 stats each (PAC, SHO, PAS, DEF, PHY, DRI,
+  STA for stamina, GKP for goalkeeping, VIS for vision, POS for positioning, MNT for mentality
+  — attitude, composure and work rate), a primary position
   and any number of "can also play" positions, plus any number of nicknames and, for fun, the
   club or country they **support** — any side in this season's Premier League, La Liga, Serie A, Bundesliga,
   Ligue 1 or Championship, or one of 89 national teams grouped by continent, picked in the player editor. The club's badge shows beside the
@@ -35,6 +36,12 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
   anyone; **Deselect all** benches everyone at once for a clean start to a night's pick. Overall (OVR) is weighted by primary position: a striker's shooting, pace and
   positioning count for more than their defending, vision is weighted towards the players who
   create, and goalkeeping carries a keeper's rating while staying a token weight outfield.
+  **Mentality** starts at 60 for everyone and at 0% of OVR in every position, so adding it moved
+  nobody's rating: rate the squad on it first (the Stat ladder is quickest), then give it a share
+  on the Team formula page. It counts in the stat mix from the start, so once players are rated,
+  a split that stacks the cool heads on one side costs more. Old weekly snapshots have no
+  mentality, so they aren't shown as a change, and a match's rating uses the player's current
+  mentality for it.
 
   The squad reads A–Z by default; the **A–Z / 1–0** toggle switches it to overall, high to low —
   remembered per device, and only there when you can see the scores. The **card / mini** toggle
@@ -212,7 +219,7 @@ matches you played that night.
   anything they can see** — results, nights, awards, partners, clubs — and a question about
   ratings or stats answers "only shown when signed in", with no numbers behind it; a thread a
   viewer started fills in the ratings the moment they sign in. **Password holders get the
-  lot**: a player's OVR, all ten stats, how they've moved since the earliest snapshot in the
+  lot**: a player's OVR, every stat, how they've moved since the earliest snapshot in the
   slice, two or more players' stats side by side ("Sam and Jo ratings"), rankings by any stat
   ("who has the highest pace?", "best goalkeeping among goalkeepers"), **who improved most** or
   **dropped most** since the first snapshot, and how each line-up on a night was rated.
@@ -274,7 +281,7 @@ matches you played that night.
   turned out that week can be nominated, and nobody is filtered out by position — the lists are
   just ordered so the obvious candidates come first. Skip and come back to it from the week's
   Nominations button; editing a score later won't re-open the prompt.
-- **Ratings that week** — creating a week snapshots every participating player's ten ratings and
+- **Ratings that week** — creating a week snapshots every participating player's ratings and
   their OVR. Expand a week to see them, with anyone re-rated since shown as `81 › 70 −11` plus
   exactly what moved (`PAC 92→50 · SHO 86→70`, and a position change if there was one). Players
   nobody has touched read as a plain list of what they were rated on the day.
@@ -395,7 +402,7 @@ where that average sits.
 The whole roster as one editable table — every player down the side, every rating across the
 top.
 
-- **Edit in place** — name, primary position, the "can also play" chips and all ten ratings are
+- **Edit in place** — name, primary position, the "can also play" chips and all eleven ratings are
   editable directly in their cells. OVR recomputes as you type, and the averages row at the
   bottom follows the rows currently shown. Editing a rating clears the current teams, since the
   split it produced is no longer the one those ratings give; re-balance to get it back.
@@ -412,7 +419,7 @@ the header, filter and averages rows stay pinned while you scroll.
 
 ### Data
 
-There is one document, and it holds the lot: every player with their nicknames and ten ratings,
+There is one document, and it holds the lot: every player with their nicknames and eleven ratings,
 every game week with its matches, nominations and ratings snapshots, the current squad, the
 format, the fixture details and the drafted board. The same shape lives in three places — the
 hosted store, this browser's cache, and any file you export — so they can't drift apart.

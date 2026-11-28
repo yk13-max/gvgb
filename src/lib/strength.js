@@ -4,7 +4,7 @@
 // lean on both: each player's rating is nudged by a damped record and their recent form,
 // by up to a few points either way. The ratings themselves are never changed by this.
 import { FORMATS, formula, formulaFor, withFormula } from './formula.js';
-import { overall } from './model.js';
+import { DEFAULT_STATS, overall } from './model.js';
 import { outcome } from './weeks.js';
 
 export const INFLUENCE = {
@@ -39,9 +39,14 @@ function decided(weeks) {
 function ratedAt(w, id, players) {
   const snap = w.ratings && w.ratings[id];
   const use = FORMATS.includes(w.teamSize) ? formulaFor(w.teamSize) : formula();
-  if (snap && snap.stats) return withFormula(use, () => overall({ pos: snap.pos, stats: snap.stats }));
-  if (snap && snap.ovr != null) return snap.ovr;
   const now = players.find((x) => x.id === id);
+  // A snapshot from before a stat existed has no value for it: use what the player is
+  // rated now, which is the best guess there is and leaves that stat's share neutral.
+  if (snap && snap.stats)
+    return withFormula(use, () =>
+      overall({ pos: snap.pos, stats: { ...(now ? now.stats : DEFAULT_STATS), ...snap.stats } })
+    );
+  if (snap && snap.ovr != null) return snap.ovr;
   return now ? withFormula(use, () => overall(now)) : null;
 }
 

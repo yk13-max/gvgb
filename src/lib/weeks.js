@@ -212,8 +212,9 @@ export function tally(weeks) {
 // What changed between a week's snapshot and a player's ratings now.
 export function ratingDiff(snap, player) {
   if (!player) return { ovrNow: null, changed: [] };
-  const changed = STATS.map((k) => ({ k, was: Number(snap.stats[k]) || 0, now: Number(player.stats[k]) || 0 })).filter(
-    (d) => d.was !== d.now
-  );
+  // A stat the snapshot never had (it was added later) isn't a change.
+  const changed = STATS.filter((k) => snap.stats[k] != null)
+    .map((k) => ({ k, was: Number(snap.stats[k]) || 0, now: Number(player.stats[k]) || 0 }))
+    .filter((d) => d.was !== d.now);
   return { ovrNow: overall(player), changed };
 }

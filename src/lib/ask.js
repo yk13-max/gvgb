@@ -370,7 +370,7 @@ const INTENT = {
   attendance: /\b(nights?|attendance|turn(ed|s)? out|turnout|regular|regulars|missed|absent|seen|showed up|turn up|appearances?)\b/,
   goals: /\b(goals?|scoring|scored|biggest|heaviest|clean sheets?|average goals|margin|conceded|thrash\w*|hammer\w*)\b/,
   scores: /\b(scores?|scorelines?|results?|what happened|how did|how was|recap|rundown)\b/,
-  ratings: /\b(ratings?|ovr|overall|rated|stats?|strongest|weakest|highest rated|lowest rated|pace|shooting|passing|defending|physical|dribbling|stamina|goalkeeping|vision|positioning|fastest|quickest|slowest|improved|improvement|improving|progress|progressed|dropped|declined|regressed|climbed|risen)\b/,
+  ratings: /\b(ratings?|ovr|overall|rated|stats?|strongest|weakest|highest rated|lowest rated|pace|shooting|passing|defending|physical|dribbling|stamina|goalkeeping|vision|positioning|mentality|mental|attitude|composure|fastest|quickest|slowest|improved|improvement|improving|progress|progressed|dropped|declined|regressed|climbed|risen)\b/,
   partners: /\b(partners?|team ?mates?|best with|worst with|wins? (the )?most with|plays? (best |most |well )?with|line(s|d)? up with|alongside most|who does \w+ play with|combination)\b/,
   opponents: /\b(opponents?|rivals?|nemesis|bogey|beat(s|en)? (the )?most|lose[sd]? to|lost to (the )?most|loses? to|plays? against most|against most|who beats?)\b/,
   honours: /\b(honours?|honors?|winner|winners|champion|champions|won the (season|league|title)|trophy|title|season winner)\b/,
@@ -409,6 +409,7 @@ const STAT_WORDS = {
   Goalkeeping: /\b(goalkeeping|handling)\b/,
   Vision: /\b(vision)\b/,
   Positioning: /\b(positioning)\b/,
+  Mentality: /\b(mentality|mental|mentally|attitude|composure|composed|calmest|temperament)\b/,
 };
 
 // --- the data, sliced --------------------------------------------------------------------
@@ -743,7 +744,7 @@ function ratingsSection(p, weeks, players, showValues) {
     ['Position', p.pos + ((p.alt || []).length ? ' · also ' + p.alt.join(', ') : '')],
     ['Best at', top.slice(0, 3).map(([k, v]) => ABBR[k] + ' ' + v).join(' · ')],
     ['Weakest', top.slice(-2).map(([k, v]) => ABBR[k] + ' ' + v).join(' · ')],
-    ['All ten', STATS.map((k) => ABBR[k] + ' ' + (Number(p.stats[k]) || 0)).join(' · ')],
+    ['All ' + STATS.length, STATS.map((k) => ABBR[k] + ' ' + (Number(p.stats[k]) || 0)).join(' · ')],
   ];
   // The oldest snapshot in the slice says what they were rated then.
   const snaps = weeks.filter((w) => w.ratings && w.ratings[p.id]);
@@ -754,7 +755,8 @@ function ratingsSection(p, weeks, players, showValues) {
     const delta = ovr - was;
     facts.push(['Rated on ' + first.date, was]);
     facts.push(['Change since', delta === 0 ? 'none' : (delta > 0 ? '+' : '') + delta]);
-    const moved = STATS.map((k) => [k, (Number(p.stats[k]) || 0) - (Number(first.ratings[p.id].stats && first.ratings[p.id].stats[k]) || 0)]).filter(([, d]) => d !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    const wasStats = first.ratings[p.id].stats || {};
+    const moved = STATS.filter((k) => wasStats[k] != null).map((k) => [k, (Number(p.stats[k]) || 0) - (Number(wasStats[k]) || 0)]).filter(([, d]) => d !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     if (moved.length) facts.push(['Biggest moves', moved.slice(0, 3).map(([k, d]) => ABBR[k] + ' ' + (d > 0 ? '+' : '') + d).join(' · ')]);
     if (delta !== 0) line = name + ' is rated ' + ovr + ' overall, ' + (delta > 0 ? 'up ' : 'down ') + Math.abs(delta) + ' since ' + first.date + '.';
   }

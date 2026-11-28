@@ -11,12 +11,16 @@ import { STATS } from './stats.js';
 
 export const DEFAULT_FORMULA = {
   // Percent of each stat in a player's OVR, by main position. Each row adds up to 100.
+  // Mentality starts at 0%: everyone begins on 60 for it, and giving it a share before the
+  // squad has been rated would only pull every OVR towards 60. It still counts in the stat
+  // mix from the start, so a side stacked with cool heads is spotted once they are rated.
+  // A saved formula from before it existed reads it as 0% too, so nobody's OVR moves.
   weights: {
-    Goalkeeper: { Pace: 5, Shooting: 2, Passing: 8, Defending: 12, Physical: 10, Dribbling: 2, Stamina: 6, Goalkeeping: 38, Vision: 5, Positioning: 12 },
-    Defender: { Pace: 14, Shooting: 2, Passing: 10, Defending: 24, Physical: 18, Dribbling: 3, Stamina: 8, Goalkeeping: 1, Vision: 5, Positioning: 15 },
-    Midfielder: { Pace: 9, Shooting: 8, Passing: 22, Defending: 6, Physical: 7, Dribbling: 13, Stamina: 9, Goalkeeping: 1, Vision: 15, Positioning: 10 },
-    Striker: { Pace: 17, Shooting: 24, Passing: 2, Defending: 1, Physical: 9, Dribbling: 14, Stamina: 7, Goalkeeping: 1, Vision: 8, Positioning: 17 },
-    Any: { Pace: 11, Shooting: 11, Passing: 11, Defending: 11, Physical: 11, Dribbling: 11, Stamina: 11, Goalkeeping: 1, Vision: 11, Positioning: 11 },
+    Goalkeeper: { Pace: 5, Shooting: 2, Passing: 8, Defending: 12, Physical: 10, Dribbling: 2, Stamina: 6, Goalkeeping: 38, Vision: 5, Positioning: 12, Mentality: 0 },
+    Defender: { Pace: 14, Shooting: 2, Passing: 10, Defending: 24, Physical: 18, Dribbling: 3, Stamina: 8, Goalkeeping: 1, Vision: 5, Positioning: 15, Mentality: 0 },
+    Midfielder: { Pace: 9, Shooting: 8, Passing: 22, Defending: 6, Physical: 7, Dribbling: 13, Stamina: 9, Goalkeeping: 1, Vision: 15, Positioning: 10, Mentality: 0 },
+    Striker: { Pace: 17, Shooting: 24, Passing: 2, Defending: 1, Physical: 9, Dribbling: 14, Stamina: 7, Goalkeeping: 1, Vision: 8, Positioning: 17, Mentality: 0 },
+    Any: { Pace: 11, Shooting: 11, Passing: 11, Defending: 11, Physical: 11, Dribbling: 11, Stamina: 11, Goalkeeping: 1, Vision: 11, Positioning: 11, Mentality: 0 },
   },
   // What a split costs: per point of average-strength gap, per point of gap on each stat,
   // per extra DEF/MID/ST on one side. `scale` turns cost into the 0–100 balance score.
@@ -54,8 +58,7 @@ const round3 = (n) => Math.round(n * 1000) / 1000;
 export function toHundred(row) {
   const raw = STATS.map((k) => Math.max(0, Number(row && row[k]) || 0));
   const sum = raw.reduce((s, x) => s + x, 0);
-  if (!sum) return Object.fromEntries(STATS.map((k, i) => [k, i < 10 ? 10 : 0]));
-  const exact = raw.map((x) => (x * 100) / sum);
+  const exact = sum ? raw.map((x) => (x * 100) / sum) : raw.map(() => 100 / STATS.length);
   const out = exact.map(Math.floor);
   let left = 100 - out.reduce((s, x) => s + x, 0);
   exact

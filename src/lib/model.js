@@ -17,6 +17,8 @@ export const ABBR = {
   Goalkeeping: 'GKP',
   Vision: 'VIS',
   Positioning: 'POS',
+  // MNT, not MEN, which reads as a word.
+  Mentality: 'MNT',
 };
 
 export const POSITIONS = ['Goalkeeper', 'Defender', 'Midfielder', 'Striker', 'Any'];

@@ -720,7 +720,7 @@ export default function FormulaPage({ formulas, prevs, players, weeks: allWeeks,
             num="1"
             title="Each player’s overall rating"
             where="model.js · overall()"
-            lede="OVR is a weighted average of a player’s ten stats. Pick a position and drag: raising one stat lowers the rest in proportion, so it always adds up to 100%."
+            lede={"OVR is a weighted average of a player’s " + STATS.length + " stats. Pick a position and drag: raising one stat lowers the rest in proportion, so it always adds up to 100%."}
           >
             <div className="fx-postabs" role="tablist">
               {POSITION_KEYS.map((k) => {
@@ -894,7 +894,7 @@ export default function FormulaPage({ formulas, prevs, players, weeks: allWeeks,
             <Formula
               lines={[
                 [{ k: 'cost' }, ' = ', v('cost', 'level', 2), ' × |average strength gap|'],
-                ['     + ', v('cost', 'mix', 3), ' × Σ over 10 stats emphasis × |average stat gap|'],
+                ['     + ', v('cost', 'mix', 3), ' × Σ over ' + STATS.length + ' stats emphasis × |average stat gap|'],
                 ['     + ', v('cost', 'positions', 2), ' × Σ DEF, MID, ST |players out of step|'],
                 [''],
                 [{ k: 'balance' }, ' = 100 − ', v('cost', 'scale', 2), ' × cost'],
