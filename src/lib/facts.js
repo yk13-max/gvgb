@@ -29,6 +29,7 @@ export const CATEGORY = {
   due: { tag: 'Due a win', tone: 'blue' },
   club: { tag: 'Club colours', tone: 'violet' },
   exp: { tag: 'Experience', tone: 'green' },
+  move: { tag: 'On the move', tone: 'green' },
 };
 
 // Derbies and grudge matches between sides people can pick as the team they support.
@@ -644,9 +645,26 @@ const ratio = (p) => p.toFixed(3).replace(/^0/, '');
 // Talking points for the shared league table: the race at the top, who is in form, the
 // POTM count, who has played most, and who still needs matches to qualify. `rows` is the
 // table as shown — qualified first, each row saying how many matches it is short.
-export function tableFacts(rows, { min = 0, max = 3 } = {}) {
+export function tableFacts(rows, { min = 0, max = 3, moves = null, since = null } = {}) {
   const facts = [];
   const name = (r) => (rows.some((o) => o.id !== r.id && firstName(o.name) === firstName(r.name)) ? shortName(r.name) : firstName(r.name));
+  // The week's climbers: whoever gained the most places since the table before it.
+  if (moves) {
+    const up = rows.filter((r) => typeof moves.get(r.id) === 'number' && moves.get(r.id) > 0);
+    const best = up.length ? Math.max(...up.map((r) => moves.get(r.id))) : 0;
+    if (best > 0) {
+      const top = up.filter((r) => moves.get(r.id) === best);
+      facts.push({
+        cat: 'move',
+        weight: 72 + Math.min(best, 6),
+        text:
+          (top.length > 1 ? 'Climbers: ' + listNames(top.slice(0, 3).map(name)) + ', ' : 'Biggest climber: ' + name(top[0]) + ', ') +
+          'up ' + plural(best, 'place') + (since ? ' since ' + since : ' this week') + '.',
+      });
+    }
+    const fresh = rows.filter((r) => moves.get(r.id) === 'new');
+    if (fresh.length) facts.push({ cat: 'qual', weight: 66, text: listNames(fresh.slice(0, 3).map(name)) + (fresh.length > 3 ? ' and others' : '') + (fresh.length === 1 ? ' has' : ' have') + ' just qualified for a place.' });
+  }
   const placed = rows.filter((r) => !r.short && r.pct != null);
   if (placed.length >= 2) {
     const top = placed[0];

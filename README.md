@@ -310,13 +310,24 @@ order. Results are not ratings, so viewers see all of it.
 
 
 **Export PNG** on the Table shares the table for the season in view as an image, the same
-size and style as the results card and never taller than 2:3: position, player (with their
-club badge), games, W–L, win ratio, POTMs and the last five, qualified players first and the
-rest under a "Not yet qualified" line. A long table trims its rows a little and then stops
-with "and N more". Underneath, up to three talking points: who tops the table (or who is level
-at the top), a tight race behind the leader, who is in form, the POTM lead, who has played
-most, and who is one match from qualifying. A completed season exports its final table. No
-ratings appear, so anyone can export it.
+size and style as the results card: position, places moved, player (with their club badge),
+games, W–L, win ratio, POTMs and the last five game weeks, qualified players first and the rest
+under a "Not yet qualified" line.
+- **Every qualified player is always on it.** It aims for 2:3 so a chat app shows it whole; to
+  get there rows shrink, then the players short of the minimum are summed up as "and N more not
+  yet qualified", then talking points go. Only a squad too big for even that makes the image
+  taller.
+- **Last five weeks** — a bar for each of the season's last five game weeks, oldest on the left,
+  split into a block per game: wins green from the bottom, losses red above. A faint tick means
+  the player wasn't there that week.
+- **Places moved** — ▲ and ▼ beside each position show places gained or lost since the table as
+  it stood before the latest game week (a dash for no change, NEW for someone who has just
+  qualified). The key at the foot of the table names that week.
+
+Underneath, up to three talking points: who tops the table (or who is level at the top), the
+week's biggest climbers and anyone who has just qualified, a tight race behind the leader, who
+is in form, the POTM lead, who has played most, and who is one match from qualifying. A
+completed season exports its final table. No ratings appear, so anyone can export it.
 ### Seasons
 
 A season is a name and the date it starts, and runs until the next one starts; a week belongs

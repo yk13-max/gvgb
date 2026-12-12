@@ -196,7 +196,7 @@ export default function Standings({ weeks, players, seasonBar, seasonLabel, minG
             size="sm"
             icon={<Icon name="download" size={15} />}
             disabled={!ranked.length}
-            onClick={() => exportTable(ranked, { seasonLabel, weeks: weeks.length, min: minGames, completedOn: frozen ? frozen.on : null })}
+            onClick={() => exportTable(ranked, { seasonLabel, weeks, players, min: minGames, completedOn: frozen ? frozen.on : null })}
           >
             Export PNG
           </Button>
