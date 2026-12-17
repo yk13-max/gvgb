@@ -1057,6 +1057,7 @@ export default function App() {
                   showStats={showStats && showValues}
                   showValues={showValues}
                   sel={sel}
+                  offForm={offForm}
                   onPinDown={canEdit ? onPinDown : null}
                   pitchRef={pitchRef}
                 />

@@ -1968,6 +1968,37 @@ a:hover {
 }
 
 /* Smaller pins (8-a-side and up): the badge sits tighter on the shoulder. */
+/* Off form: an amber disc with a down arrow on the pin's left shoulder, opposite the crest. */
+.tb-pin-off {
+  position: absolute;
+  top: -7px;
+  left: -9px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Orange, apart from the yellow the pitch uses for ratings and the picked pin. */
+  background: oklch(72% 0.17 55);
+  color: oklch(20% 0.04 55);
+  border: 1.5px solid oklch(100% 0 0 / 0.9);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 1px 3px oklch(18% 0.015 230 / 0.45);
+}
+
+.tb-pitch[data-small='1'] .tb-pin-off {
+  top: -6px;
+  left: -7px;
+  width: 13px;
+  height: 13px;
+  font-size: 8.5px;
+}
+
 .tb-pitch[data-small='1'] .tb-pin-crest {
   top: -8px;
   right: -11px;

@@ -1,8 +1,9 @@
 import { ABBR, STATS, overall, pinScale } from '../lib/model.js';
 import { initials, shortName } from '../lib/names.js';
 import Crest from './Crest.jsx';
+import { OFF_FORM } from '../lib/strength.js';
 
-function Pin({ p, team, x, y, showStats, showValues, selected, onPointerDown, crest = 15 }) {
+function Pin({ p, team, x, y, showStats, showValues, selected, onPointerDown, crest = 15, off = false }) {
   const col = team === 'red' ? 'var(--team-red)' : 'var(--team-blue)';
   // Without a handler the board is somebody else's to arrange: pins still read, but they
   // do not pick up, and the cursor says so.
@@ -49,6 +50,12 @@ function Pin({ p, team, x, y, showStats, showValues, selected, onPointerDown, cr
         {initials(p.name)}
         {/* The club or country they support, tucked on the pin's shoulder. */}
         {p.club && <Crest code={p.club} size={crest} className="tb-pin-crest" />}
+        {/* Off form tonight: an amber arrow on the other shoulder. */}
+        {off && (
+          <span className="tb-pin-off" role="img" aria-label={p.name + ' is off form'} title={p.name + ' is off form tonight' + (showValues ? ' (counts ' + OFF_FORM + ' lower)' : '')}>
+            ↓
+          </span>
+        )}
       </div>
       <div
         style={{
@@ -72,8 +79,8 @@ function Pin({ p, team, x, y, showStats, showValues, selected, onPointerDown, cr
           {shortName(p.name)}
         </span>
         {showValues && (
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-2xs)', color: 'var(--color-accent)' }}>
-            {overall(p)}
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--text-2xs)', color: off ? 'oklch(76% 0.16 55)' : 'var(--color-accent)' }}>
+            {overall(p) - (off ? OFF_FORM : 0)}
           </span>
         )}
       </div>
@@ -107,7 +114,7 @@ function Pin({ p, team, x, y, showStats, showValues, selected, onPointerDown, cr
   );
 }
 
-export default function Pitch({ teams, pos, showStats, showValues = true, sel, onPinDown, pitchRef }) {
+export default function Pitch({ teams, pos, showStats, showValues = true, sel, onPinDown, pitchRef, offForm = [] }) {
   const line = '1.5px solid oklch(100% 0 0 / 0.28)';
   // Bigger formats get smaller pins, so eleven a side fits as well as five.
   const s = pinScale(Math.max(teams.red.length, teams.blue.length));
@@ -169,6 +176,7 @@ export default function Pitch({ teams, pos, showStats, showValues = true, sel, o
               showStats={showStats}
               showValues={showValues}
               selected={sel && sel.id === p.id}
+              off={offForm.includes(p.id)}
               onPointerDown={onPinDown}
               crest={Math.max(10, Math.round(15 * s))}
             />
