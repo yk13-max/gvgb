@@ -32,7 +32,9 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
   player's pin on the board and in the exported team sheet. Badges are
   fetched from the club's Wikipedia article the first time a browser needs them (one request for
   every club on screen, cached for a month) and fall back to a shield drawn in the club's colours
-  until they arrive, or if Wikipedia can't be reached. Add, edit and delete
+  until they arrive, or if Wikipedia can't be reached. A badge the group supplies wins over
+  Wikipedia's: an image in `src/assets/badges` named after the team's code (`N-SRI.png` is the
+  Sri Lanka Football crest) is bundled with the app and used everywhere, with no lookup. Add, edit and delete
   anyone; **Deselect all** benches everyone at once for a clean start to a night's pick.
   **Off form** — a tick box on every player (on the card's footer, or beside the row in the
   mini view) for a knock or low fitness: that player counts **3 points lower** for tonight

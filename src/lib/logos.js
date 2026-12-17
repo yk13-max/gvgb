@@ -10,6 +10,15 @@
 import { useEffect, useState } from 'react';
 import { clubOf } from './clubs.js';
 
+// Badges supplied by the group, bundled with the app, take precedence over Wikipedia's:
+// drop a file in src/assets/badges named after the club's code (N-SRI.png for Sri Lanka)
+// and that is what shows everywhere — cards, tables, the board and the exported images.
+const LOCAL = Object.fromEntries(
+  Object.entries(import.meta.glob('../assets/badges/*.{png,svg,webp,jpg}', { eager: true, import: 'default' })).map(
+    ([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url]
+  )
+);
+
 const API = 'https://en.wikipedia.org/w/api.php';
 const SIZE = 160; // enough for the honours hero at 2× pixel density
 const KEY = 'fufa.tb.logos.v1';
@@ -49,6 +58,7 @@ function fresh(entry) {
 // The badge URL if it is known, null if the lookup failed recently, undefined if it
 // has not been asked yet.
 export function knownLogo(code) {
+  if (LOCAL[code]) return LOCAL[code];
   const e = load()[code];
   return fresh(e) ? e.url : undefined;
 }
@@ -128,7 +138,7 @@ export function useLogo(code) {
 // Forgets a badge that failed to load as an image, so the shield shows and the next
 // visit asks again.
 export function dropLogo(code) {
-  if (!cache || !cache[code]) return;
+  if (LOCAL[code] || !cache || !cache[code]) return;
   cache[code] = { url: null, t: Date.now() };
   persist();
   notify();
