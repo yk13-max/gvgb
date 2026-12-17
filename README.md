@@ -33,7 +33,14 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
   fetched from the club's Wikipedia article the first time a browser needs them (one request for
   every club on screen, cached for a month) and fall back to a shield drawn in the club's colours
   until they arrive, or if Wikipedia can't be reached. Add, edit and delete
-  anyone; **Deselect all** benches everyone at once for a clean start to a night's pick. Overall (OVR) is weighted by primary position: a striker's shooting, pace and
+  anyone; **Deselect all** benches everyone at once for a clean start to a night's pick.
+  **Off form** — a tick box on every player (on the card's footer, or beside the row in the
+  mini view) for a knock or low fitness: that player counts **3 points lower** for tonight
+  wherever the balancer judges strength (building the teams, the favourite bar, the team sheet
+  and the average strength), and their OVR shows 3 lower in amber with "OVR −3". Their ratings
+  themselves don't change, and ticking it never picks or benches anyone. It is shared like the
+  squad pick, logged in the change history, and cleared for everyone once the night's result is
+  recorded. Signed out, only the players marked off form show the tag. Overall (OVR) is weighted by primary position: a striker's shooting, pace and
   positioning count for more than their defending, vision is weighted towards the players who
   create, and goalkeeping carries a keeper's rating while staying a token weight outfield.
   **Mentality** is 10% of OVR in every position and format, with the other stats trimmed in

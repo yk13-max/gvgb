@@ -162,6 +162,10 @@ export function summarise(before, after) {
     const n = (after.selected || []).length;
     out.push('Picked the squad (' + n + ' player' + (n === 1 ? '' : 's') + ')');
   }
+  if (!same(before.offForm || [], after.offForm || [])) {
+    const n = (after.offForm || []).length;
+    out.push(n ? 'Marked ' + n + ' player' + (n === 1 ? '' : 's') + ' off form' : 'Cleared off form');
+  }
   if (!same(before.board, after.board)) out.push((after.board && after.board.red && after.board.red.length ? 'Changed the board' : 'Cleared the board'));
   if (before.teamSize !== after.teamSize) out.push('Switched to ' + after.teamSize + '-a-side');
   if (!same(before.match, after.match)) out.push('Updated the fixture details');

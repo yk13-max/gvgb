@@ -92,7 +92,7 @@ function cleanSeasons(list) {
     .filter((s) => Number.isInteger(s.id) && s.id > 0 && !seen.has(s.id) && seen.add(s.id));
 }
 
-export function buildDoc({ players, history, teamSize, selected, match, teams, pos, seasons, ...rest }) {
+export function buildDoc({ players, history, teamSize, selected, offForm, match, teams, pos, seasons, ...rest }) {
   const list = Array.isArray(players) ? players : [];
   const ids = new Set(list.map((p) => p.id));
   return {
@@ -100,6 +100,8 @@ export function buildDoc({ players, history, teamSize, selected, match, teams, p
     version: DOC_VERSION,
     teamSize: FORMATS.includes(teamSize) ? teamSize : 5,
     selected: (Array.isArray(selected) ? selected : []).filter((id) => ids.has(id)),
+    // Players marked off form for tonight; cleared when the night's result is recorded.
+    offForm: (Array.isArray(offForm) ? offForm : []).filter((id) => ids.has(id)),
     match: cleanMatch(match),
     board: boardOf(teams, pos, ids),
     players: list,
@@ -177,6 +179,7 @@ export function parseDoc(data) {
     history: toWeeks(d.history),
     teamSize: FORMATS.includes(d.teamSize) ? d.teamSize : null,
     selected: Array.isArray(d.selected) ? d.selected.map(Number).filter((id) => seen.has(id)) : null,
+    offForm: Array.isArray(d.offForm) ? d.offForm.map(Number).filter((id) => seen.has(id)) : [],
     match: d.match && typeof d.match === 'object' ? cleanMatch(d.match) : null,
     board: readBoard(d.board, byId),
     seasons: cleanSeasons(d.seasons),

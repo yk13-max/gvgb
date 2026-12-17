@@ -28,7 +28,7 @@ import { buildDoc, parseDoc } from './lib/doc.js';
 import { exportBoard } from './lib/exportBoard.js';
 import { favourite, preMatchFacts } from './lib/facts.js';
 import { useTheme } from './lib/theme.js';
-import { strengthOf } from './lib/strength.js';
+import { strengthOf, withOffForm } from './lib/strength.js';
 import RatingSuggestions from './components/RatingSuggestions.jsx';
 import { DEFAULT_STATS, balance, layout, pinScale, relax } from './lib/model.js';
 import { samplePlayers } from './lib/samplePlayers.js';
@@ -57,6 +57,7 @@ function stateFromDoc(parsed) {
     history: parsed.history,
     teamSize: parsed.teamSize || 5,
     selected: parsed.selected || [],
+    offForm: parsed.offForm || [],
     // A fixture whose date has already been and gone rolls forward to today, so last
     // week's date can never be pasted into the chat by accident.
     match: {
@@ -181,6 +182,7 @@ export default function App() {
   const [players, setPlayers] = useState(start.players);
   const [teamSize, setTeamSize] = useState(start.teamSize);
   const [selected, setSelected] = useState(start.selected);
+  const [offForm, setOffForm] = useState(start.offForm);
   const [teams, setTeams] = useState(start.teams);
   const [pos, setPos] = useState(start.pos);
   const [showStats, setShowStats] = useState(false);
@@ -194,7 +196,7 @@ export default function App() {
       summary: showValues && pngSummary,
       facts: pngFacts ? preMatchFacts(teams, history, players, { seasons, today: todayISO() }) : [],
       // Judged the way the sides were made: ratings, plus results when the balancer counts them.
-      favourite: pngFacts ? favourite(teams, strengthOf(history, players, influence)) : null,
+      favourite: pngFacts ? favourite(teams, sf) : null,
     });
   const [match, setMatch] = useState(start.match);
   const [sel, setSel] = useState(null);
@@ -214,7 +216,11 @@ export default function App() {
   const [squadSort, setSquadSort] = useState(() => loadPrefs().sort);
   // How much results count when balancing: a per-device choice for whoever balances.
   const [influence, setInfluence] = useState(() => loadPrefs().influence);
+
   const [history, setHistory] = useState(start.history);
+  // How strong each player counts tonight: their rating, the results nudge when it is on,
+  // and three points off for anyone marked off form.
+  const sf = useMemo(() => withOffForm(strengthOf(history, players, influence), offForm), [history, players, influence, offForm]);
   const [seasons, setSeasons] = useState(start.seasons);
   // One formula per format. `formula` is the 6-a-side one; the others (in `others`, by
   // their document keys: formula5, formula7 … formula11, each with a …Prev) stay
@@ -258,8 +264,8 @@ export default function App() {
   // Everything the group shares, as one value. Anything not in here — the squad view, the
   // PNG switches, which page you are on — belongs to this browser alone.
   const doc = useMemo(
-    () => buildDoc({ players, history, teamSize, selected, match, teams, pos, seasons, formula, formulaPrev, ...others }),
-    [players, history, teamSize, selected, match, teams, pos, seasons, formula, formulaPrev, others]
+    () => buildDoc({ players, history, teamSize, selected, offForm, match, teams, pos, seasons, formula, formulaPrev, ...others }),
+    [players, history, teamSize, selected, offForm, match, teams, pos, seasons, formula, formulaPrev, others]
   );
 
   const applyDoc = useCallback((parsed) => {
@@ -268,6 +274,7 @@ export default function App() {
     setHistory(s.history);
     setTeamSize(s.teamSize);
     setSelected(s.selected);
+    setOffForm(s.offForm);
     setMatch(s.match);
     setTeams(s.teams);
     setPos(s.pos);
@@ -353,11 +360,15 @@ export default function App() {
     const pool = players.filter((p) => selected.includes(p.id));
     if (pool.length !== needed) return;
     const s = nextSeed == null ? seed : nextSeed;
-    const t = balance(pool, teamSize, s, strengthOf(history, players, influence));
+    const t = balance(pool, teamSize, s, sf);
     setTeams(t);
     setPos(relax(Object.assign({}, layout(t.red, 'red'), layout(t.blue, 'blue')), pinScale(teamSize)));
     setSel(null);
     if (isNarrow()) setView('board');
+  }
+
+  function toggleOffForm(id) {
+    setOffForm((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   }
 
   function toggle(id) {
@@ -518,7 +529,11 @@ export default function App() {
     // A score logged against the drafted sides closes that night: the board clears so
     // next week starts from a clean sheet. Editing an existing score leaves it alone —
     // the sides are already on record with the match.
-    if (entry.isNew) resetBoard();
+    if (entry.isNew) {
+      resetBoard();
+      // Off form is for one night: once its result is in, everyone starts fresh.
+      setOffForm([]);
+    }
     // Ask for the week's nominations once it has a result to nominate from. Only on a
     // newly recorded match — editing a score shouldn't re-open the prompt every time.
     const week = next.find((w) => w.date === entry.date);
@@ -549,7 +564,7 @@ export default function App() {
   // The shared document, written to a file. Byte for byte what the server holds, plus a
   // note of when it was taken.
   function exportAll() {
-    exportJSON({ players, history, teamSize, selected, match, teams, pos, seasons, formula, formulaPrev, ...others });
+    exportJSON({ players, history, teamSize, selected, offForm, match, teams, pos, seasons, formula, formulaPrev, ...others });
   }
 
   // Signed out, neither row exists: an export is every rating in one file, which is the
@@ -1014,6 +1029,8 @@ export default function App() {
             sort={squadSort}
             onSortChange={setSquadSort}
             onToggle={toggle}
+            offForm={offForm}
+            onOffForm={toggleOffForm}
             onEdit={(p) => setDraft({ ...p, stats: { ...p.stats }, alt: [...(p.alt || [])], nicknames: [...(p.nicknames || [])] })}
             onDelete={removePlayer}
             onAdd={() => setDraft({ name: '', pos: 'Midfielder', alt: [], nicknames: [], stats: { ...DEFAULT_STATS } })}
@@ -1033,7 +1050,7 @@ export default function App() {
               <div style={{ flex: 1, minHeight: 0, width: '100%', display: 'flex', justifyContent: 'center' }}>
                 {/* The bar takes the pitch's width: both sit in a column as wide as the pitch. */}
                 <div className="tb-boardcol">
-                <FavouriteBar fav={favourite(teams, strengthOf(history, players, influence))} />
+                <FavouriteBar fav={favourite(teams, sf)} />
                 <Pitch
                   teams={teams}
                   pos={pos}
@@ -1122,7 +1139,7 @@ export default function App() {
             showValues={showValues}
             influence={influence}
             onInfluence={setInfluence}
-            strength={strengthOf(history, players, influence)}
+            strength={sf}
           />
         </aside>
       </main>

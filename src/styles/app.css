@@ -5075,3 +5075,76 @@ td[data-trend='bad'] {
   color: var(--color-text-secondary);
   background: var(--color-surface);
 }
+
+/* ---- Off form ------------------------------------------------------------------ */
+
+/* The compact squad row: the pick button and the off-form tick side by side. */
+.tb-minirow {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tb-minirow > .tb-mini {
+  flex: 1;
+  min-width: 0;
+}
+
+.tb-offform {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.tb-offform input {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--amber-500, #d97706);
+  cursor: inherit;
+}
+
+.tb-offform[data-on='1'] {
+  color: var(--color-warning-strong);
+  background: var(--color-warning-subtle);
+  border-color: var(--amber-400);
+}
+
+.tb-offform:has(input:disabled) {
+  cursor: default;
+}
+
+/* Signed out, only the players who are off form show it. */
+.tb-offform:has(input:disabled)[data-on='0'] {
+  visibility: hidden;
+}
+
+.tb-offform[data-compact='1'] {
+  padding: 0 7px;
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 760px) {
+  .tb-offform {
+    min-height: 32px;
+  }
+
+  .tb-offform input {
+    width: 18px;
+    height: 18px;
+  }
+}

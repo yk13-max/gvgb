@@ -2,6 +2,33 @@ import { Icon, IconButton } from '../ds/index.js';
 import { ABBR, SHORT, STATS, overall } from '../lib/model.js';
 import { initials, shortName } from '../lib/names.js';
 import Crest from './Crest.jsx';
+import { OFF_FORM } from '../lib/strength.js';
+
+// The "off form" tick: a knock or low fitness tonight, so the player counts three points
+// lower in the balance. A real checkbox, outside the card's own click, so ticking it never
+// benches or picks the player.
+export function OffFormBox({ p, off, onOffForm, canEdit, compact = false }) {
+  if (!onOffForm) return null;
+  return (
+    <label
+      className="tb-offform"
+      data-on={off ? '1' : '0'}
+      data-compact={compact ? '1' : '0'}
+      title={off ? p.name + ' is off form tonight: counts ' + OFF_FORM + ' points lower' : 'Mark ' + p.name + ' off form (injury or low fitness): ' + OFF_FORM + ' points lower tonight'}
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <input
+        type="checkbox"
+        checked={off}
+        disabled={!canEdit}
+        aria-label={'Off form: ' + p.name}
+        onChange={() => onOffForm(p.id)}
+      />
+      <span>{compact ? 'Off' : 'Off form'}</span>
+    </label>
+  );
+}
 
 export function StatRow({ k, v }) {
   return (
@@ -50,9 +77,10 @@ export function StatRow({ k, v }) {
 }
 
 // Mini view: name and overall only, for scanning a long roster or picking a squad fast.
-export function MiniPlayerCard({ p, selected, team, onToggle, canEdit = true, showValues = true }) {
+export function MiniPlayerCard({ p, selected, team, onToggle, canEdit = true, showValues = true, off = false, onOffForm }) {
   const teamColor = team === 'red' ? 'var(--team-red)' : team === 'blue' ? 'var(--team-blue)' : null;
   return (
+    <div className="tb-minirow" data-on={selected ? '1' : '0'}>
     <button
       type="button"
       className="tb-mini"
@@ -72,15 +100,21 @@ export function MiniPlayerCard({ p, selected, team, onToggle, canEdit = true, sh
         <span className="tb-mini-short">{shortName(p.name)}</span>
       </span>
       {showValues && (
-        <span className="tb-mini-ovr" style={{ color: selected && teamColor ? teamColor : 'var(--color-text-primary)' }}>
-          {overall(p)}
+        <span
+          className="tb-mini-ovr"
+          data-off={off ? '1' : '0'}
+          style={{ color: off ? 'var(--color-warning-strong)' : selected && teamColor ? teamColor : 'var(--color-text-primary)' }}
+        >
+          {overall(p) - (off ? OFF_FORM : 0)}
         </span>
       )}
     </button>
+    <OffFormBox p={p} off={off} onOffForm={onOffForm} canEdit={canEdit} compact />
+    </div>
   );
 }
 
-export default function PlayerCard({ p, selected, team, onToggle, onEdit, onDelete, canEdit = true, showValues = true }) {
+export default function PlayerCard({ p, selected, team, onToggle, onEdit, onDelete, canEdit = true, showValues = true, off = false, onOffForm }) {
   const ovr = overall(p);
   const teamColor = team === 'red' ? 'var(--team-red)' : team === 'blue' ? 'var(--team-blue)' : null;
   return (
@@ -197,21 +231,22 @@ export default function PlayerCard({ p, selected, team, onToggle, onEdit, onDele
               fontFamily: 'var(--font-mono)',
               fontSize: 'var(--text-xl)',
               fontWeight: 'var(--weight-bold)',
-              color: 'var(--color-text-primary)',
+              color: off ? 'var(--color-warning-strong)' : 'var(--color-text-primary)',
               lineHeight: 1,
             }}
+            title={off ? 'Rated ' + ovr + ', counting ' + (ovr - OFF_FORM) + ' tonight while off form' : undefined}
           >
-            {ovr}
+            {off ? ovr - OFF_FORM : ovr}
           </div>
           <div
             style={{
               fontFamily: 'var(--font-body)',
               fontSize: 9,
               letterSpacing: 'var(--tracking-widest)',
-              color: 'var(--color-text-tertiary)',
+              color: off ? 'var(--color-warning-strong)' : 'var(--color-text-tertiary)',
             }}
           >
-            OVR
+            {off ? 'OVR −' + OFF_FORM : 'OVR'}
           </div>
         </div>
         )}
@@ -245,6 +280,7 @@ export default function PlayerCard({ p, selected, team, onToggle, onEdit, onDele
         >
           {selected ? (team ? team + ' team' : 'in squad') : 'benched'}
         </span>
+        <OffFormBox p={p} off={off} onOffForm={onOffForm} canEdit={canEdit} />
         <div style={{ display: 'flex', gap: 4, visibility: canEdit ? 'visible' : 'hidden' }} aria-hidden={!canEdit}>
           <IconButton
             icon={<Icon name="pencil" size={14} />}

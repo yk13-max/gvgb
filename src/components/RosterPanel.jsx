@@ -8,6 +8,8 @@ export default function RosterPanel({
   selected,
   teamOf,
   onToggle,
+  offForm = [],
+  onOffForm,
   onEdit,
   onDelete,
   onAdd,
@@ -163,6 +165,8 @@ export default function RosterPanel({
               canEdit={canEdit}
               showValues={showValues}
               onToggle={onToggle}
+              off={offForm.includes(p.id)}
+              onOffForm={onOffForm}
             />
           ) : (
             <PlayerCard
@@ -173,6 +177,8 @@ export default function RosterPanel({
               canEdit={canEdit}
               showValues={showValues}
               onToggle={onToggle}
+              off={offForm.includes(p.id)}
+              onOffForm={onOffForm}
               onEdit={onEdit}
               onDelete={onDelete}
             />

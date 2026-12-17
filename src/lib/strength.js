@@ -113,6 +113,16 @@ export function resultScores(weeks, players) {
   return out;
 }
 
+// Off form: a player carrying a knock or short of fitness tonight counts this many points
+// lower than their rating, for this night's pick only. The rating itself is untouched.
+export const OFF_FORM = 3;
+
+export function withOffForm(sf, ids) {
+  if (!ids || !ids.length) return sf;
+  const off = new Set(ids);
+  return (p) => sf(p) - (off.has(p.id) ? OFF_FORM : 0);
+}
+
 // The strength function the balancer uses: rating plus the results nudge.
 export function strengthOf(weeks, players, influence) {
   const pts = influencePoints(influence);
