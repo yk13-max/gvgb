@@ -39,7 +39,10 @@ the squad, the stats table before you sort it, the line-ups — they read A–Z.
   wherever the balancer judges strength (building the teams, the favourite bar, the team sheet
   and the average strength), and their OVR shows 3 lower in amber with "OVR −3". On the board their pin carries an
   orange ↓ on the left shoulder (opposite the club crest) and the OVR under it shows 3 lower in
-  orange; signed out, the ↓ shows on its own. Their ratings
+  orange; signed out, the ↓ shows on its own. The exported team sheet does the same — the ↓ on
+  the pin, the lowered number in orange when ratings are included, the summary strip's averages
+  counting off form — with an "↓ off form" key under the favourite verdict (or in the pitch's
+  bottom-right corner when the favourite column is off). Their ratings
   themselves don't change, and ticking it never picks or benches anyone. It is shared like the
   squad pick, logged in the change history, and cleared for everyone once the night's result is
   recorded. Signed out, only the players marked off form show the tag. Overall (OVR) is weighted by primary position: a striker's shooting, pace and

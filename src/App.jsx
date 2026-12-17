@@ -197,6 +197,7 @@ export default function App() {
       facts: pngFacts ? preMatchFacts(teams, history, players, { seasons, today: todayISO() }) : [],
       // Judged the way the sides were made: ratings, plus results when the balancer counts them.
       favourite: pngFacts ? favourite(teams, sf) : null,
+      offForm,
     });
   const [match, setMatch] = useState(start.match);
   const [sel, setSel] = useState(null);

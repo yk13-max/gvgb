@@ -3,6 +3,10 @@ import { ABBR, STATS, balanceScore, overall, ovrAvg, ovrTotal, pinScale, statAvg
 import { initials, shortName } from './names.js';
 import { drawFacts, layoutFacts } from './drawFacts.js';
 import { drawBadge, loadBadges } from './badges.js';
+import { OFF_FORM, withOffForm } from './strength.js';
+
+// Off form on the image, the same orange as the board in the app.
+const OFF_COL = '#f08a2c';
 
 
 const COLS = { red: '#c2402c', blue: '#2f66cf' };
@@ -12,7 +16,8 @@ const SUMMARY_H = 190;
 
 // The balance readout as a strip under the pitch, so a shared image carries the
 // numbers the panel shows on screen.
-function drawSummary(g, W, top, teams) {
+function drawSummary(g, W, top, teams, offForm = []) {
+  const sf = withOffForm(overall, offForm);
   const { red, blue } = teams;
   g.fillStyle = '#232c38';
   g.fillRect(0, top, W, SUMMARY_H);
@@ -36,7 +41,7 @@ function drawSummary(g, W, top, teams) {
     g.fillText(label, x, top + 32);
     g.font = 'bold 30px "JetBrains Mono",monospace';
     g.fillStyle = '#fff';
-    g.fillText(ovrAvg(list).toFixed(1), x, top + 66);
+    g.fillText(ovrAvg(list, sf).toFixed(1), x, top + 66);
     g.font = '600 11px Inter,sans-serif';
     g.fillStyle = MUTED;
     g.fillText('AVG OVR · TOTAL ' + ovrTotal(list), x, top + 84);
@@ -103,7 +108,32 @@ function wrapWords(g, text, width) {
 // it a bar that runs the length of the pitch, Blue's end at the top and Red's at the
 // bottom like the sides themselves, split at each side's chance. The side that isn't
 // favourite is dimmed. Words, never numbers — the image goes to everyone.
-function drawFavourite(g, fav, x, y, w, h) {
+// The key for the off-form arrow: an orange disc with the arrow, then the words.
+function drawOffKey(g, x, y) {
+  g.beginPath();
+  g.arc(x + 8, y - 5, 8, 0, Math.PI * 2);
+  g.fillStyle = OFF_COL;
+  g.fill();
+  g.strokeStyle = '#2a1606';
+  g.lineWidth = 2;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.beginPath();
+  g.moveTo(x + 8, y - 9);
+  g.lineTo(x + 8, y - 1);
+  g.moveTo(x + 5, y - 4);
+  g.lineTo(x + 8, y - 1);
+  g.lineTo(x + 11, y - 4);
+  g.stroke();
+  g.lineCap = 'butt';
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  g.font = '600 14px ' + FONT;
+  g.fillStyle = OFF_COL;
+  g.fillText('off form', x + 22, y);
+}
+
+function drawFavourite(g, fav, x, y, w, h, offKey = false) {
   const tone = fav.side ? LEAD[fav.side] : '#e8b73a';
   const pad = 14;
   g.fillStyle = '#1f2833';
@@ -136,7 +166,9 @@ function drawFavourite(g, fav, x, y, w, h) {
 
   const bw = 22;
   const bx = x + (w - bw) / 2;
-  const top = y + 96 + lines.length * 21 + 34;
+  // With anyone off form, the key sits under the verdict and the bar starts lower.
+  if (offKey) drawOffKey(g, x + pad, y + 96 + lines.length * 21 + 8);
+  const top = y + 96 + lines.length * 21 + 34 + (offKey ? 22 : 0);
   const bottom = y + h - 44;
   const bh = bottom - top;
   // Blue holds the top of the bar, Red the bottom: the split sits at Blue's share.
@@ -184,7 +216,8 @@ function drawFavourite(g, fav, x, y, w, h) {
 }
 
 // Board -> PNG, drawn directly so the export matches what's on screen.
-function drawBoard(teams, pos, showRatings, showSummary, facts = [], badges = {}, fav = null) {
+function drawBoard(teams, pos, showRatings, showSummary, facts = [], badges = {}, fav = null, offForm = []) {
+  const off = new Set(offForm);
   const W = 760;
   // Pin positions are a percentage of the pitch, so the pitch keeps its height and
   // the summary strip extends the canvas below it.
@@ -263,8 +296,38 @@ function drawBoard(teams, pos, showRatings, showSummary, facts = [], badges = {}
       g.textBaseline = 'middle';
       g.fillText(initials(p.name), x, y + 2);
       if (p.club) drawBadge(g, p.club, badges[p.club], x + PIN * 0.98, y - PIN * 0.86, 30 * ps); // on the shoulder, clear of the initials
+      const isOff = off.has(p.id);
+      if (isOff) {
+        // An orange disc with a down arrow on the other shoulder, as on the board.
+        const mx = x - PIN * 0.86;
+        const my = y - PIN * 0.8;
+        const mr = 13 * Math.max(ps, 0.75);
+        g.beginPath();
+        g.arc(mx, my, mr, 0, Math.PI * 2);
+        g.fillStyle = OFF_COL;
+        g.fill();
+        g.lineWidth = 2.5;
+        g.strokeStyle = 'rgba(255,255,255,0.92)';
+        g.stroke();
+        // The arrow drawn as lines, so it never depends on a font having the glyph.
+        g.strokeStyle = '#2a1606';
+        g.lineWidth = 2.6 * Math.max(ps, 0.75);
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        const a = mr * 0.5;
+        g.beginPath();
+        g.moveTo(mx, my - a);
+        g.lineTo(mx, my + a);
+        g.moveTo(mx - a * 0.75, my + a * 0.2);
+        g.lineTo(mx, my + a);
+        g.lineTo(mx + a * 0.75, my + a * 0.2);
+        g.stroke();
+        g.lineCap = 'butt';
+      }
 
-      const label = showRatings ? shortName(p.name) + '  ' + overall(p) : shortName(p.name);
+      const nameText = shortName(p.name);
+      const numText = showRatings ? String(overall(p) - (isOff ? OFF_FORM : 0)) : '';
+      const label = showRatings ? nameText + '  ' + numText : nameText;
       g.font = '700 ' + Math.round(22 * Math.max(ps, 0.8)) + 'px Inter,sans-serif';
       const tw = g.measureText(label).width + 16;
       // Kept on the canvas: a pin near the edge pulls its name inwards.
@@ -284,7 +347,17 @@ function drawBoard(teams, pos, showRatings, showSummary, facts = [], badges = {}
       g.arcTo(rx, ry, rx + rw, ry, rr);
       g.fill();
       g.fillStyle = '#fff';
-      g.fillText(label, lx, ly + 1);
+      if (isOff && showRatings) {
+        // Name in white, the lowered number in orange.
+        const left = lx - g.measureText(label).width / 2;
+        g.textAlign = 'left';
+        g.fillText(nameText + '  ', left, ly + 1);
+        g.fillStyle = OFF_COL;
+        g.fillText(numText, left + g.measureText(nameText + '  ').width, ly + 1);
+        g.textAlign = 'center';
+      } else {
+        g.fillText(label, lx, ly + 1);
+      }
     })
   );
   g.textAlign = 'left';
@@ -293,8 +366,11 @@ function drawBoard(teams, pos, showRatings, showSummary, facts = [], badges = {}
   g.fillText('BLUE', 16, 26);
   g.fillStyle = cols.red;
   g.fillText('RED', 16, H - 18);
-  if (fav) drawFavourite(g, fav, PW, 0, SIDE, H);
-  if (showSummary) drawSummary(g, W, H, teams);
+  const anyOff = [...teams.red, ...teams.blue].some((p) => off.has(p.id));
+  if (fav) drawFavourite(g, fav, PW, 0, SIDE, H, anyOff);
+  // No favourite column: the key goes in the pitch's bottom-right corner instead.
+  else if (anyOff) drawOffKey(g, PW - 96, H - 18);
+  if (showSummary) drawSummary(g, W, H, teams, offForm);
   if (strip) {
     const top = H + (showSummary ? SUMMARY_H : 0);
     g.fillStyle = '#1f2833';
@@ -328,9 +404,9 @@ function fontsReady() {
   return Promise.race([Promise.all(loads), new Promise((r) => setTimeout(r, 1500))]);
 }
 
-export async function exportBoard(teams, pos, { ratings = true, summary = false, facts = [], favourite = null } = {}) {
+export async function exportBoard(teams, pos, { ratings = true, summary = false, facts = [], favourite = null, offForm = [] } = {}) {
   const [, badges] = await Promise.all([fontsReady(), loadBadges([...(teams.red || []), ...(teams.blue || [])])]);
-  const canvas = drawBoard(teams, pos, ratings, summary, facts, badges, favourite);
+  const canvas = drawBoard(teams, pos, ratings, summary, facts, badges, favourite, offForm);
   const filename = 'fufa-teams.png';
   canvas.toBlob((blob) => {
     if (!blob) return;
